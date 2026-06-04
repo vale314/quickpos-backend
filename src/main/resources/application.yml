@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/quickpos_db?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+    username: quickpos_user
+    password: quickpos_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    # 'validate' asegura que Spring Boot respete el script SQL que Docker ya ejecutó
+    hibernate:
+      ddl-auto: validate
+    # Muestra las consultas SQL en la consola de Cursor/Terminal para hacer debugging
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true # Hace que el SQL en consola sea legible y no una sola línea kilométrica
+
+# Opcional: Configuración del puerto del servidor de Spring Boot (por defecto es 8080)
+server:
+  port: 8080O

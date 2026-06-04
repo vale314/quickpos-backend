@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: quickpos-mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: quickpos_db
+      MYSQL_USER: quickpos_user
+      MYSQL_PASSWORD: quickpos_password
+      MYSQL_ROOT_PASSWORD: root_super_secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - quickpos_data:/var/lib/mysql
+      # 👇 ESTA ES LA LÍNEA NUEVA QUE HACE LA MAGIA 👇
+      - ./db-init:/docker-entrypoint-initdb.d
+
+volumes:
+  quickpos_data:
