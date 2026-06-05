@@ -1,5 +1,6 @@
 package com.quickpos.domain.woocommerce;
 
+import com.quickpos.core.security.CryptoConverter;
 import com.quickpos.domain.business.Business;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -46,9 +47,11 @@ public class WoocommerceStore {
     private String wordpressVersion;
 
     @Column(name = "consumer_key_encrypted", columnDefinition = "TEXT")
+    @Convert(converter = CryptoConverter.class) // <-- Agregas esta línea
     private String consumerKeyEncrypted;
 
     @Column(name = "consumer_secret_encrypted", columnDefinition = "TEXT")
+    @Convert(converter = CryptoConverter.class) // <-- Agregas esta línea
     private String consumerSecretEncrypted;
 
     @Column(name = "encryption_version", nullable = false, length = 30)

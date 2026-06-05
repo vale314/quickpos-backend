@@ -19,3 +19,7 @@ spring:
 # Opcional: Configuración del puerto del servidor de Spring Boot (por defecto es 8080)
 server:
   port: 8080
+
+app:
+  security:
+    encryption-key: ${ENCRYPTION_MASTER_KEY}
