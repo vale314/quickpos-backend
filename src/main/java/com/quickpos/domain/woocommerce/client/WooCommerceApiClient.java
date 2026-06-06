@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.List;
 
 @Component
@@ -22,28 +20,45 @@ public class WooCommerceApiClient {
         this.restTemplate = new RestTemplate();
     }
 
-    public List<WooCommerceProduct> getProducts(String storeUrl, String consumerKey, String consumerSecret) {
-        // 1. Construir la URL oficial de la API REST de WooCommerce
-        String url = storeUrl + "/wp-json/wc/v3/products";
-
-        // 2. Preparar la autenticación (WooCommerce exige codificar las llaves en Base64)
-        String auth = consumerKey + ":" + consumerSecret;
-        byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
-        String authHeader = "Basic " + new String(encodedAuth);
+    public List<WooCommerceProduct> getProducts(String storeUrl, String consumerKey, String consumerSecret, int page) {
+        // 1. Truco anti-Apache: Mandamos las llaves en la URL como Query Parameters.
+        // Esto evita que el servidor web corte el header de autorización.
+        String url = storeUrl + "/wp-json/wc/v3/products" +
+                "?per_page=10" +
+                "&page=" + page +
+                "&consumer_key=" + consumerKey +
+                "&consumer_secret=" + consumerSecret;
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", authHeader);
+
+        // 2. Truco anti-Cloudflare: Disfrazamos a Spring Boot como si fuera Google Chrome en Windows.
+        // Así los firewalls no pensarán que somos un bot malicioso.
+        headers.set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        headers.set("Accept", "application/json");
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        // 3. Ejecutar la petición HTTP y mapear el JSON al record WooCommerceProduct
-        ResponseEntity<List<WooCommerceProduct>> response = restTemplate.exchange(
-                url,
-                HttpMethod.GET,
-                entity,
-                new ParameterizedTypeReference<List<WooCommerceProduct>>() {}
-        );
+        try {
+            // 3. Ejecutar la petición HTTP y mapear el JSON al record WooCommerceProduct
+            ResponseEntity<List<WooCommerceProduct>> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    entity,
+                    new ParameterizedTypeReference<List<WooCommerceProduct>>() {}
+            );
 
-        return response.getBody();
+            return response.getBody();
+
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            // >>> CONSOLA DE DIAGNÓSTICO <<<
+            System.out.println("\n=======================================================");
+            System.out.println("🚨 ERROR DETECTADO DESDE EL SERVIDOR DE WOOCOMMERCE 🚨");
+            System.out.println("Código de Estado HTTP: " + e.getStatusCode());
+            System.out.println("Headers devueltos: " + e.getResponseHeaders());
+            System.out.println("Cuerpo del Error (RAW HTML/JSON): \n" + e.getResponseBodyAsString());
+            System.out.println("=======================================================\n");
+
+            throw e; // Re-lanzamos el error para que Postman lo registre
+        }
     }
 }

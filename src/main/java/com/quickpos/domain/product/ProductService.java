@@ -31,7 +31,7 @@ public class ProductService {
         this.apiClient = apiClient;
     }
 
-    public List<WooCommerceProduct> fetchProducts(String userEmail) {
+    public List<WooCommerceProduct> fetchProducts(String userEmail, int page) {
         // 1. Identificar al usuario y su negocio actual
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
@@ -51,7 +51,8 @@ public class ProductService {
         return apiClient.getProducts(
                 store.getNormalizedStoreUrl(),
                 store.getConsumerKeyEncrypted(),
-                store.getConsumerSecretEncrypted()
+                store.getConsumerSecretEncrypted(),
+                page
         );
     }
 }
