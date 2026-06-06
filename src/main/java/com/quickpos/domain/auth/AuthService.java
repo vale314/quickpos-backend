@@ -4,6 +4,10 @@ import com.quickpos.core.security.jwt.JwtUtil;
 import com.quickpos.domain.auth.dto.AuthResponse;
 import com.quickpos.domain.auth.dto.LoginRequest;
 import com.quickpos.domain.auth.dto.RegisterRequest;
+import com.quickpos.domain.business.Business;
+import com.quickpos.domain.business.BusinessMember;
+import com.quickpos.domain.business.BusinessMemberRepository;
+import com.quickpos.domain.business.BusinessRepository;
 import com.quickpos.domain.user.User;
 import com.quickpos.domain.user.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,16 +23,22 @@ import java.util.UUID;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final BusinessRepository businessRepository;
+    private final BusinessMemberRepository businessMemberRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
 
     // Constructor explícito (Vanilla Java)
     public AuthService(UserRepository userRepository,
+                       BusinessRepository businessRepository,
+                       BusinessMemberRepository businessMemberRepository,
                        PasswordEncoder passwordEncoder,
                        JwtUtil jwtUtil,
                        AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
+        this.businessRepository = businessRepository;
+        this.businessMemberRepository = businessMemberRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.authenticationManager = authenticationManager;
@@ -58,13 +68,33 @@ public class AuthService {
         user.setUpdatedAt(LocalDateTime.now());
 
         // 3. Guardar en la BD (ahora el objeto está completo y no fallará)
-        userRepository.save(user);
+        // Sobrescribimos la variable user para obtener el ID real generado por MySQL
+        user = userRepository.save(user);
 
-        // 4. Generar su token de acceso
+        // 4. Crear y guardar el Business
+        Business business = new Business();
+        business.setName(request.businessName());
+        business.setCreatedBy(user);
+        business.setCurrentPlan(Business.BusinessPlan.FREE);
+        business.setStatus(Business.BusinessStatus.ACTIVE);
+
+        business = businessRepository.save(business);
+
+        // 5. Crear el "Pegamento": BusinessMember (Rol OWNER)
+        BusinessMember member = new BusinessMember();
+        member.setUser(user);
+        member.setBusiness(business);
+        member.setRole(BusinessMember.MemberRole.OWNER);
+        member.setStatus(BusinessMember.MemberStatus.ACTIVE);
+
+        businessMemberRepository.save(member);
+
+        // 6. Generar su token de acceso
         String token = jwtUtil.generateToken(user.getEmail());
 
         return new AuthResponse(token, user.getEmail());
     }
+
     public AuthResponse login(LoginRequest request) {
         // 1. El AuthenticationManager verifica la contraseña contra la BD automáticamente
         authenticationManager.authenticate(

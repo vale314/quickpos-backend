@@ -31,7 +31,8 @@ public class EncryptionUtil {
             new SecureRandom().nextBytes(iv);
 
             // 2. Preparar la llave maestra y el cifrador
-            SecretKeySpec keySpec = new SecretKeySpec(masterKey.getBytes(StandardCharsets.UTF_8), "AES");
+            // 2. Preparar la llave maestra y el cifrador
+            SecretKeySpec keySpec = new SecretKeySpec(masterKey.trim().getBytes(StandardCharsets.UTF_8), "AES");
             GCMParameterSpec gcmParameterSpec = new GCMParameterSpec(TAG_LENGTH_BIT, iv);
 
             Cipher cipher = Cipher.getInstance(ALGORITHM);

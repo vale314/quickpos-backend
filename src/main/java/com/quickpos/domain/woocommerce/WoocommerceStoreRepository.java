@@ -11,7 +11,7 @@ public interface WoocommerceStoreRepository extends JpaRepository<WoocommerceSto
     Optional<WoocommerceStore> findByPublicId(String publicId);
 
     // Método crucial para la restricción de conexión en el MVP
-    Optional<WoocommerceStore> findByBusinessIdAndConnectionStatus(Long businessId, String connectionStatus);
+    Optional<WoocommerceStore> findByBusinessIdAndConnectionStatus(Long businessId, WoocommerceStore.ConnectionStatus connectionStatus);
 
     Optional<WoocommerceStore> findByBusinessIdAndNormalizedStoreUrl(Long businessId, String normalizedStoreUrl);
     List<WoocommerceStore> findByBusinessId(Long businessId);
