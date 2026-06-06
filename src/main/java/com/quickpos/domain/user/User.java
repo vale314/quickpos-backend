@@ -7,10 +7,16 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import java.util.Collection;
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 @SQLRestriction("deleted_at IS NULL")
-public class User {
+public class User implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -126,4 +132,45 @@ public class User {
 
     public LocalDateTime getDeletedAt() { return deletedAt; }
     public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
+
+    // ======================================================================
+    // MÉTODOS OBLIGATORIOS DE SPRING SECURITY (Gafete de UserDetails)
+    // ======================================================================
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // Por ahora le damos acceso básico. En el futuro lo podemos atar a tu tabla de Roles.
+        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+    }
+
+    @Override
+    public String getPassword() {
+        return this.passwordHash; // Spring necesita saber de qué variable sacar la contraseña
+    }
+
+    @Override
+    public String getUsername() {
+        return this.email; // En QuickPOS, el email es nuestro "username"
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // En un futuro, si tienes un campo "status", lo pones aquí
+    }
+
 }
