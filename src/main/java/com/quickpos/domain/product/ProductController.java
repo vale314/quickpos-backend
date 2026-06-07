@@ -22,13 +22,14 @@ public class ProductController {
 
     @GetMapping
     public ResponseEntity<List<WooCommerceProduct>> getProducts(
-            @RequestParam(defaultValue = "1") int page // <-- Atrapamos la página aquí
+            @RequestParam(defaultValue = "1") int page, // <-- Atrapamos la página aquí
+            @RequestParam(required = false) String search
     ) {
         // Extraemos el email del usuario logueado usando el JWT
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
 
         // Pedimos los productos al servicio
-        List<WooCommerceProduct> products = productService.fetchProducts(userEmail, page);
+        List<WooCommerceProduct> products = productService.fetchProducts(userEmail, page, search);
 
         return ResponseEntity.ok(products);
     }
