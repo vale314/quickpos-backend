@@ -2,12 +2,10 @@ package com.quickpos.domain.woocommerce;
 
 import com.quickpos.domain.woocommerce.dto.ConnectStoreRequest;
 import com.quickpos.domain.woocommerce.dto.StoreResponse;
+import com.quickpos.domain.woocommerce.dto.StoreStatusResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/stores")
@@ -29,5 +27,20 @@ public class WoocommerceStoreController {
 
         // 3. Respondemos con un 200 OK y el DTO limpio
         return ResponseEntity.ok(response);
+    }
+
+    // Agrega este endpoint en tu WoocommerceStoreController.java
+
+    @GetMapping("/status")
+    public ResponseEntity<StoreStatusResponse> checkStoreStatus() {
+        // 1. Extraemos el email del JWT
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // 2. Le preguntamos a la base de datos si este usuario ya tiene una tienda conectada
+        // (Tendrás que crear este método en tu storeService que devuelva un boolean)
+        boolean hasStore = storeService.hasStoreConnected(userEmail);
+
+        // 3. Devolvemos un JSON simple: { "isConnected": true/false }
+        return ResponseEntity.ok(new StoreStatusResponse(hasStore));
     }
 }
